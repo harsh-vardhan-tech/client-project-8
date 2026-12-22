@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Boutique Hotel Amenities UI for floor staff inventory tracking and restock requests."
+    />
+    <title>Boutique Hotel Amenities UI</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <p class="header-kicker">Floor Operations &amp; Housekeeping</p>
+          <h1>Boutique Hotel Amenities UI</h1>
+        </div>
+        <div class="connectivity-controls">
+          <label class="toggle-label" for="simulate-slow-3g">
+            <input type="checkbox" id="simulate-slow-3g" />
+            <span>Simulate Slow 3G</span>
+          </label>
+          <label class="toggle-label" for="simulate-offline">
+            <input type="checkbox" id="simulate-offline" />
+            <span>Simulate Offline</span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-layout">
+      <div id="loading-indicator" class="status-banner" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Syncing hotel amenities inventory...</span>
+      </div>
+
+      <div id="connection-notice" class="notice-banner" role="status" aria-live="polite" hidden>
+        <span id="connection-notice-text">
+          Spotty connection detected. Changes are saved locally and queued for sync.
+        </span>
+        <button type="button" id="retry-sync-btn" class="btn btn-secondary">
+          Retry Sync
+        </button>
+      </div>
+
+      <section class="summary-strip" aria-label="Inventory summary">
+        <div class="metric-card">
+          <span class="metric-label">Total Items</span>
+          <strong id="metric-total" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Available</span>
+          <strong id="metric-available" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Low Stock</span>
+          <strong id="metric-low" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Out of Stock</span>
+          <strong id="metric-out" class="metric-value">0</strong>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel" aria-labelledby="add-amenity-heading">
+          <h2 id="add-amenity-heading">Log Amenity or Restock</h2>
+          <p class="panel-subtitle">
+            All inputs are validated and saved locally if connectivity drops.
+          </p>
+
+          <div id="form-error-summary" class="error-summary" role="alert" hidden></div>
+
+          <form id="amenity-form" novalidate>
+            <div class="field-group">
+              <label for="amenity-name">Amenity Name</label>
+              <input
+                id="amenity-name"
+                name="name"
+                type="text"
+                required
+                maxlength="80"
+                placeholder="e.g. Egyptian Cotton Towels"
+                aria-describedby="error-amenity-name"
+              />
+              <p id="error-amenity-name" class="field-error" hidden></p>
+            </div>
+
+            <div class="field-group">
+              <label for="amenity-category">Category</label>
+              <select
+                id="amenity-category"
+                name="category"
+                required
+                aria-describedby="error-amenity-category"
+              >
+                <option value="">Select category</option>
+                <option value="Bath &amp; Linen">Bath &amp; Linen</option>
+                <option value="Room Bar">Room Bar</option>
+                <option value="Wellness">Wellness</option>
+                <option value="Tech &amp; Comfort">Tech &amp; Comfort</option>
+              </select>
+              <p id="error-amenity-category" class="field-error" hidden></p>
+            </div>
+
+            <div class="field-group">
+              <label for="amenity-location">Floor / Suite Location</label>
+              <input
+                id="amenity-location"
+                name="location"
+                type="text"
+                required
+                maxlength="60"
+                placeholder="e.g. Floor 2 - Suites 201-210"
+                aria-describedby="error-amenity-location"
+              />
+              <p id="error-amenity-location" class="field-error" hidden></p>
+            </div>
+
+            <div class="field-group">
+              <label for="amenity-quantity">Stock Quantity</label>
+              <input
+                id="amenity-quantity"
+                name="quantity"
+                type="number"
+                min="0"
+                max="9999"
+                step="1"
+                required
+                placeholder="e.g. 24"
+                aria-describedby="error-amenity-quantity"
+              />
+              <p id="error-amenity-quantity" class="field-error" hidden></p>
+            </div>
+
+            <div class="field-group">
+              <label for="amenity-notes">Staff Notes (Optional)</label>
+              <input
+                id="amenity-notes"
+                name="notes"
+                type="text"
+                maxlength="140"
+                placeholder="e.g. Restock before 4 PM check-in"
+              />
+            </div>
+
+            <button type="submit" id="submit-amenity-btn" class="btn btn-primary">
+              Add Amenity
+            </button>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="inventory-heading">
+          <div class="panel-header-row">
+            <div>
+              <h2 id="inventory-heading">Floor Amenities Inventory</h2>
+              <p class="panel-subtitle">Search by item, location, or filter by status.</p>
+            </div>
+            <button type="button" id="reset-demo-btn" class="btn btn-secondary">
+              Reset Defaults
+            </button>
+          </div>
+
+          <div class="filter-bar" role="search" aria-label="Filter amenities">
+            <div class="field-group">
+              <label for="search-input">Search Amenities</label>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search name, suite, or notes..."
+                aria-label="Search amenities by name, location, or notes"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="filter-category">Filter Category</label>
+              <select id="filter-category" aria-label="Filter by category">
+                <option value="All">All Categories</option>
+                <option value="Bath &amp; Linen">Bath &amp; Linen</option>
+                <option value="Room Bar">Room Bar</option>
+                <option value="Wellness">Wellness</option>
+                <option value="Tech &amp; Comfort">Tech &amp; Comfort</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="filter-status">Filter Status</label>
+              <select id="filter-status" aria-label="Filter by stock status">
+                <option value="All">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Low Stock">Low Stock</option>
+                <option value="Out of Stock">Out of Stock</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state" role="status" hidden>
+            <h3>No data found</h3>
+            <p>No amenities match your current search or filter criteria.</p>
+            <button type="button" id="clear-filters-btn" class="btn btn-secondary">
+              Clear Filters
+            </button>
+          </div>
+
+          <ul id="amenities-list" class="amenities-list" aria-live="polite"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Boutique Hotel Operations Portal &middot; Ticket ENG-19777</p>
+      </div>
+    </footer>
+  </body>
+</html>
